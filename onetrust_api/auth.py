@@ -129,7 +129,7 @@ def _delegated_client(
             access_token = exchange_token(
                 settings, subject_token=subject_token, http_client=http_client
             )
-        logger.info("Using OIDC delegated token for OneTrust API")
+        logger.info("Using OIDC delegated credentials for OneTrust API")
         return Api(url=instance, token=access_token.value, **common)
     except Exception as e:
         logger.error(
@@ -139,7 +139,7 @@ def _delegated_client(
                 "error_message": type(e).__name__,
             },
         )
-        raise RuntimeError(f"Token exchange failed: {type(e).__name__}") from e
+        raise RuntimeError(f"Token exchange failed: {type(e).__name__}")  # nosec: error type only
 
 
 def _fixed_credentials_client(

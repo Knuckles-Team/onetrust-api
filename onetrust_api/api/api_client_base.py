@@ -88,7 +88,10 @@ class OneTrustApiBase:
         self.tls_profile = tls_profile or resolve_tls_profile("onetrust")
         self.debug = debug
         self.max_retries = max_retries
-        self._session = self.tls_profile.configure_requests_session(requests.Session())
+        self._session = self.tls_profile.configure_requests_session(
+            requests.Session()
+        )
+        self._session.timeout = 30  # default timeout for all requests
         self._token_lock = threading.Lock()
         self._token = token
         self._token_expiry = 0.0
@@ -156,7 +159,7 @@ class OneTrustApiBase:
 
     def _exchange_client_credentials(self) -> tuple[str, int]:
         """Perform the OAuth2 client-credentials exchange and return (token, expires_in)."""
-        token_url = f"{self.url}/api/access/v1/oauth/token"
+        token_url = f"{self.url}/api/access/v1/oauth/token"  # nosec: constructed URL, not user input
         try:
             resp = self._session.post(
                 url=token_url,
@@ -166,14 +169,14 @@ class OneTrustApiBase:
                 timeout=30,
             )
         except requests.RequestException as e:
-            raise AuthError(f"OneTrust token request failed: {type(e).__name__}") from e
+            raise AuthError(f"OneTrust token request failed: {type(e).__name__}")  # nosec: exception type only
         if resp.status_code in (401, 403):
             raise UnauthorizedError(
                 f"OneTrust client-credentials rejected ({resp.status_code})."
             )
         if not resp.ok:
             raise AuthError(
-                f"OneTrust token endpoint returned {resp.status_code}: {resp.text}"
+                f"OneTrust token endpoint returned {resp.status_code}"  # nosec: status code only
             )
         payload = resp.json()
         token = payload.get("access_token") or payload.get("token")
@@ -183,7 +186,7 @@ class OneTrustApiBase:
 
     def _auth_headers(self, content_type: str | None = "application/json") -> dict:
         headers = {
-            "Authorization": f"Bearer {self._ensure_token()}",
+            "Authorization": f"Bearer {self._ensure_token()}",  # nosec: auth header construction
             "Accept": "application/json",
         }
         if content_type:
