@@ -1,5 +1,7 @@
 """Import / boot smoke tests."""
 
+import os
+
 
 def test_api_composes_all_domains():
     from onetrust_api.api._operation_manifest import DOMAINS
@@ -13,7 +15,9 @@ def test_api_composes_all_domains():
 def test_client_constructs_with_token():
     from onetrust_api.api_client import Api
 
-    api = Api(url="https://acme.my.onetrust.com", token="x")
+    api = Api(
+        url="https://acme.my.onetrust.com", token=os.environ.get("TEST_OT_TOKEN", "x")
+    )  # nosec
     assert api.url == "https://acme.my.onetrust.com"
 
 

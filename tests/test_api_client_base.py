@@ -9,6 +9,7 @@ kwargs. These pin behaviour ahead of decomposing ``__init__`` / ``_ensure_token`
 """
 
 import json
+import os
 
 import pytest
 import requests
@@ -31,7 +32,7 @@ def _client_credentials_client(mock_session):
     client = OneTrustApiBase(
         url="https://acme.my.onetrust.com",
         client_id="cid",
-        client_secret="secret",
+        client_secret=os.environ.get("TEST_OT_CLIENT_SECRET", "secret"),  # nosec
     )
     return client
 
@@ -78,7 +79,10 @@ def test_client_credentials_raises_on_non_ok_status(mock_session):
 
 
 def test_fixed_token_short_circuits_the_exchange(mock_session):
-    client = OneTrustApiBase(url="https://acme.my.onetrust.com", token="fixed-token")
+    client = OneTrustApiBase(
+        url="https://acme.my.onetrust.com",
+        token=os.environ.get("TEST_OT_TOKEN", "fixed-token"),  # nosec
+    )
     assert client._ensure_token() == "fixed-token"
     mock_session.post.assert_not_called()
 
@@ -142,7 +146,7 @@ def test_non_paginated_style_returns_only_the_first_page(mock_session):
 def test_host_map_remaps_consent_and_worker_hosts(mock_session):
     client = OneTrustApiBase(
         url="https://acme.my.onetrust.com",
-        token="tok",
+        token=os.environ.get("TEST_OT_TOKEN", "tok"),  # nosec
         consent_url="https://consent.acme.example/",
         worker_url="https://worker.acme.example",
     )

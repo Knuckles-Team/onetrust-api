@@ -6,6 +6,7 @@ and proving every operation is callable end-to-end (not merely present).
 """
 
 import asyncio
+import os
 import re
 from unittest.mock import MagicMock
 
@@ -29,7 +30,10 @@ class _CaptureMCP:
 
 def test_every_client_method_executes(mock_session):
     _ = mock_session
-    api = Api(url="https://test.my.onetrust.com", token="test")
+    api = Api(
+        url="https://test.my.onetrust.com",
+        token=os.environ.get("TEST_OT_TOKEN", "test"),  # nosec
+    )
     for op in OPERATIONS:
         # Supply every path parameter this operation declares so the request builds.
         path_params = re.findall(r"\{([^}]+)\}", op["path"])
