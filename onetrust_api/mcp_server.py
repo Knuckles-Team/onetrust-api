@@ -22,6 +22,18 @@ logger = get_logger(name="onetrust_mcp")
 logger.setLevel(logging.INFO)
 
 
+def _owner_approval(operation: dict[str, Any]) -> dict[str, Any]:
+    """Flag a non-read operation whose name holds the ``merge`` token.
+
+    scion-sdk refuses to serve such an operation unless its manifest entry sets
+    ``owner_approval_required`` (SCION-SCM-R003.3).
+    """
+    name = str(operation.get("method") or operation.get("operation_id") or "")
+    if operation.get("http") != "GET" and "merge" in name.split("_"):
+        return {**operation, "owner_approval_required": True}
+    return operation
+
+
 def _records(result: Any) -> list[dict[str, Any]]:
     """Normalise a client Response / dict / list into a list of record dicts."""
     data = getattr(result, "data", result)
@@ -134,7 +146,7 @@ def register_server_surface(mcp: FastMCP) -> list[str]:
         get_client=get_client,
         service="onetrust-api",
         registrars=[register_custom_api_tools],
-        manifest=OPERATIONS,
+        manifest=[_owner_approval(operation) for operation in OPERATIONS],
     )
 
     register_ingest_tools(mcp)
