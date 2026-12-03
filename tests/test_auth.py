@@ -106,8 +106,8 @@ def test_region_resolution():
 
 def test_url_overrides_region():
     api = Api(
-            url="https://acme.my.onetrust.com",
-            region="eu",
-            token=os.environ.get("TEST_OT_TOKEN", "x"),  # nosec
-        )
+        url="https://acme.my.onetrust.com",
+        region="eu",
+        token=os.environ.get("TEST_OT_TOKEN", "x"),  # nosec
+    )
     assert api.hostname == "acme.my.onetrust.com"

@@ -80,9 +80,9 @@ def test_client_credentials_raises_on_non_ok_status(mock_session):
 
 def test_fixed_token_short_circuits_the_exchange(mock_session):
     client = OneTrustApiBase(
-            url="https://acme.my.onetrust.com",
-            token=os.environ.get("TEST_OT_TOKEN", "fixed-token"),  # nosec
-        )
+        url="https://acme.my.onetrust.com",
+        token=os.environ.get("TEST_OT_TOKEN", "fixed-token"),  # nosec
+    )
     assert client._ensure_token() == "fixed-token"
     mock_session.post.assert_not_called()
 

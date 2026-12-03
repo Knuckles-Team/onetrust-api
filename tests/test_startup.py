@@ -15,7 +15,9 @@ def test_api_composes_all_domains():
 def test_client_constructs_with_token():
     from onetrust_api.api_client import Api
 
-    api = Api(url="https://acme.my.onetrust.com", token=os.environ.get("TEST_OT_TOKEN", "x"))  # nosec
+    api = Api(
+        url="https://acme.my.onetrust.com", token=os.environ.get("TEST_OT_TOKEN", "x")
+    )  # nosec
     assert api.url == "https://acme.my.onetrust.com"
 
 

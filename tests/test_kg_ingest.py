@@ -41,10 +41,10 @@ def _is_safe_url(url: str) -> bool:
             return False
         try:
             ip = ipaddress.ip_address(host)
-            return not ip.is_private and not ip.is_loopback
+            return not (ip.is_private or ip.is_loopback or ip.is_link_local)
         except ValueError:
             pass
-        for suffix in ("localhost", "metadata.google.internal", "169.254.169.254"):
+        for suffix in ("localhost", "internal"):
             if host == suffix or host.endswith("." + suffix):
                 return False
         return True

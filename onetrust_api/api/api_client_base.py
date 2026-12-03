@@ -88,9 +88,7 @@ class OneTrustApiBase:
         self.tls_profile = tls_profile or resolve_tls_profile("onetrust")
         self.debug = debug
         self.max_retries = max_retries
-        self._session = self.tls_profile.configure_requests_session(
-            requests.Session()
-        )
+        self._session = self.tls_profile.configure_requests_session(requests.Session())
         self._session.timeout = 30  # default timeout for all requests
         self._token_lock = threading.Lock()
         self._token = token
@@ -169,7 +167,9 @@ class OneTrustApiBase:
                 timeout=30,
             )
         except requests.RequestException as e:
-            raise AuthError(f"OneTrust token request failed: {type(e).__name__}")  # nosec: exception type only
+            raise AuthError(
+                f"OneTrust token request failed: {type(e).__name__}"
+            ) from None  # nosec: exception type only
         if resp.status_code in (401, 403):
             raise UnauthorizedError(
                 f"OneTrust client-credentials rejected ({resp.status_code})."
