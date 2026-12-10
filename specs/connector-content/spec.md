@@ -9,6 +9,7 @@ The `onetrust-mcp` server serves its packaged skills, prompts and ontology to an
 ## Delivery mapping
 
 Component: onetrust-api connector
+Part: conn.security.onetrust-api — onetrust-api
 
 Code: ../../onetrust_api/__init__.py
 

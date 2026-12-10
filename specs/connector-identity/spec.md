@@ -9,6 +9,7 @@ The engine and arbora list a connector's tools and ingest under its fleet name. 
 ## Delivery mapping
 
 Component: onetrust-api connector
+Part: conn.security.onetrust-api — onetrust-api
 
 Code: ../../onetrust_api/__init__.py
 
