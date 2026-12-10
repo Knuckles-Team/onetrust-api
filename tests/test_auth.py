@@ -11,7 +11,7 @@ _DELEGATION_SETTINGS_ENV = {
     "ENABLE_DELEGATION": "true",
     "OIDC_TOKEN_URL": "https://idp.example.invalid/token",
     "OIDC_CLIENT_ID": "onetrust-connector",
-    "OIDC_CLIENT_SECRET_REF": "env://TEST_ONETRUST_OIDC_SECRET_UNUSED",  # nosec: test env reference, not a real secret
+    "OIDC_CLIENT_SECRET_REF": "env://TEST_ONETRUST_OIDC_SECRET_UNUSED",  # test env reference, not a real secret
     "AUDIENCE": "https://onetrust.example.invalid",
 }
 
@@ -100,7 +100,7 @@ def test_get_client_client_credentials(monkeypatch):
 
 
 def test_region_resolution():
-    api = Api(region="eu", token=os.environ.get("TEST_OT_TOKEN", "x"))  # nosec
+    api = Api(region="eu", token=os.environ.get("TEST_OT_TOKEN", "x"))
     assert api.url == "https://app-eu.onetrust.com"
 
 
@@ -108,6 +108,6 @@ def test_url_overrides_region():
     api = Api(
         url="https://acme.my.onetrust.com",
         region="eu",
-        token=os.environ.get("TEST_OT_TOKEN", "x"),  # nosec
+        token=os.environ.get("TEST_OT_TOKEN", "x"),
     )
     assert api.hostname == "acme.my.onetrust.com"

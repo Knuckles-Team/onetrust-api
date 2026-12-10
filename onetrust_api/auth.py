@@ -139,7 +139,9 @@ def _delegated_client(
                 "error_message": type(e).__name__,
             },
         )
-        raise RuntimeError(f"Token exchange failed: {type(e).__name__}") from None  # nosec: error type only
+        raise RuntimeError(
+            f"Token exchange failed: {type(e).__name__}"
+        ) from None  # error type only
 
 
 def _fixed_credentials_client(
