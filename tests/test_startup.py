@@ -17,7 +17,7 @@ def test_client_constructs_with_token():
 
     api = Api(
         url="https://acme.my.onetrust.com", token=os.environ.get("TEST_OT_TOKEN", "x")
-    )  # nosec
+    )
     assert api.url == "https://acme.my.onetrust.com"
 
 
