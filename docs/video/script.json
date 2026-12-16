@@ -1,0 +1,47 @@
+{
+  "topic": "onetrust-api — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Incidents), Tech Risk & Compliance, Third-Party Management, ESG, and Platform."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "onetrust-api serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "An operation is enabled unless its <DOMAIN>TOOL toggle is set false."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Every operation is its own tool."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Meristem core dependency (medulla)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Call an operation as act(action='<operation>', params={...}) (ask for reads); find(action='describe', params={'action': '<operation>'}) returns its arguments."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "The MCP Server runs in stdio (local) or streamable-http (networked) mode."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Every variable the server reads."
+    }
+  ]
+}
