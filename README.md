@@ -1,683 +1,99 @@
-# OneTrust Api
-## MCP
+# Onetrust
 
-![PyPI - Version](https://img.shields.io/pypi/v/onetrust-api)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-![PyPI - Downloads](https://img.shields.io/pypi/dd/onetrust-api)
-![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/onetrust-api)
-![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/onetrust-api)
-![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/onetrust-api)
-![PyPI - License](https://img.shields.io/pypi/l/onetrust-api)
-![GitHub](https://img.shields.io/github/license/Knuckles-Team/onetrust-api)
-![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/onetrust-api)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/onetrust-api)
-![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/onetrust-api)
-![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/onetrust-api)
-![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/onetrust-api)
-![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/onetrust-api)
-![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/onetrust-api)
-![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/onetrust-api)
-![PyPI - Wheel](https://img.shields.io/pypi/wheel/onetrust-api)
-![PyPI - Implementation](https://img.shields.io/pypi/implementation/onetrust-api)
+[Pages](https://knuckles-team.github.io/onetrust-api/) | [Canopy](https://knuckles-team.github.io/architecture/#repo=onetrust-api) | [Organization](https://knuckles-team.github.io/)
 
-> **Documentation** — Installation, deployment, and usage across the API, CLI, MCP,
-> and A2A agent interfaces are maintained in the
-> [official documentation](https://knuckles-team.github.io/onetrust-api/).
+[![PyPI](https://img.shields.io/pypi/v/onetrust-api)](https://pypi.org/project/onetrust-api/) [![License](https://img.shields.io/pypi/l/onetrust-api)](LICENSE) [![CI](https://github.com/Knuckles-Team/onetrust-api/actions/workflows/connector.yml/badge.svg)](https://github.com/Knuckles-Team/onetrust-api/actions/workflows/connector.yml)
 
----
+Work with OneTrust privacy and risk management: assessments, risks, controls, vendors, consent, data subject requests, cookie scans and your data inventory.
 
-## Overview
+## What you can ask
 
-**OneTrust Api** is a production-grade Python API client, Model Context Protocol
-(MCP) server, and A2A agent for the [OneTrust](https://www.onetrust.com/) privacy,
-consent, data-governance, and risk platform.
+- Which assessments are overdue, and who is assigned to each one?
+- List the open data subject access requests and the stage each one is in.
+- Which cookies did the last scan of our main website find, and in which category are they?
 
-It provides **100% coverage of the OneTrust public API** — every operation across
-all **35 OpenAPI specifications** (~600 operations, 7 product areas) is exposed as
-both a typed client method and its own typed MCP tool. The client and a
-machine-readable coverage manifest derive from the vendored OpenAPI specs
-(`onetrust_api/specs/*.json`), and a coverage test asserts the sets stay in
-lock-step.
-
-### Key Features
-
-- **100% Action-Routed MCP Tools** — one consolidated tool per domain (e.g.
-  `onetrust_incidents`, `onetrust_dsar`, `onetrust_assessments`) takes an `action`
-  plus a `params_json` payload and routes to the underlying API method. 36 tools
-  cover every endpoint without flooding the IDE tool list.
-- **Full OneTrust surface** — AI Governance, Consent & Preference Management,
-  Data Use Governance, Privacy Automation (DSAR, Assessments, Data Mapping,
-  Incidents), Tech Risk & Compliance, Third-Party Management, ESG, and Platform.
-- **Flexible auth** — a pre-minted OAuth2 bearer token *or* the OAuth2
-  client-credentials flow (auto-exchanged and refreshed), plus OIDC delegation
-  (RFC 8693) via `scion-sdk`.
-- **Multi-region / multi-service aware** — regional tenant pods, the consent
-  privacy-portal host, and on-prem worker nodes are resolved per-operation.
-- **Resilient** — honours `429` `Retry-After`, retries transient `5xx`, and
-  handles both OneTrust pagination styles (offset and cursor).
-
----
-
-## MCP
-
-### Using as an MCP Server
-
-The MCP Server runs in `stdio` (local) or `streamable-http` (networked) mode.
-Each domain is a tool gated by a `{TAG}TOOL` environment variable (default `True`),
-so the operator can scope the surface (e.g. set `ESGTOOL=False` to drop ESG).
-
-#### Environment Variables
-
-<!-- ENV-VARS-TABLE:START -->
-
-#### Package environment variables
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `ONETRUST_URL` | — | ─── OneTrust connection ─────────────────────────────────────────────── Tenant host URL (overrides ONETRUST_REGION). e.g. https://acme.my.onetrust.com |
-| `ONETRUST_REGION` | `us` | Or pick a shared regional pod: us, eu, de, uk, au, ca, fr, in, jp, trial, uat ... |
-| `ONETRUST_TOKEN` | secret-injected | ─── Authentication (use ONE of the two) ─────────────────────────────── 1) Pre-minted OAuth2 bearer token (Global Settings > Access Management > Credentials) |
-| `ONETRUST_CLIENT_ID` | — | 2) OAuth2 client-credentials (exchanged at /api/access/v1/oauth/token) |
-| `ONETRUST_CLIENT_SECRET` | secret-injected |  |
-| `ONETRUST_CONSENT_URL` | — | ─── Optional service hosts ──────────────────────────────────────────── Consent transaction / privacy-portal host (consent_receipts, universal_consent ...) |
-| `ONETRUST_WORKER_URL` | — | On-prem Data Discovery worker-node host |
-| `TLS_PROFILE` | `private-pki` | ─── HTTP behaviour ──────────────────────────────────────────────────── TLS verification is mandatory. Select a named runtime profile from AgentConfig. |
-| `TLS_PROFILES_REF` | `secret://runtime/tls-profiles` |  |
-| `FASTMCP_LOG_LEVEL` | `INFO` | ─── MCP transport / auth (scion-sdk) ──────────────────────────── |
-| `TRANSPORT` | `stdio` |  |
-| `AUTH_TYPE` | `none` |  |
-| `ACCESS_MANAGEMENTTOOL` | `True` | ─── Tool Toggle Switches (per-domain <DOMAIN>TOOL; set False to disable) ─ These names match the authoritative "Toggle Env Var" column in the README MCP tools table (condensed action-routed surface). |
-| `AI_GOVERNANCETOOL` | `True` |  |
-| `CUSTOM_APITOOL` | `True` |  |
-| `ASSESSMENTSTOOL` | `True` |  |
-| `AUDIT_MANAGEMENTTOOL` | `True` |  |
-| `BULK_EXPORTTOOL` | `True` |  |
-| `CMPTOOL` | `True` |  |
-| `COMPLIANCE_AUTOMATIONTOOL` | `True` |  |
-| `CONSENT_INTERFACESTOOL` | `True` |  |
-| `CONSENT_RECEIPTSTOOL` | `True` |  |
-| `COOKIE_CONSENTTOOL` | `True` |  |
-| `COOKIE_CONSENT_LEGACYTOOL` | `True` |  |
-| `COOKIE_DOMAIN_DATATOOL` | `True` |  |
-| `CROSS_DEVICE_CONSENTTOOL` | `True` |  |
-| `DATA_CATALOGTOOL` | `True` |  |
-| `DATA_DISCOVERYTOOL` | `True` |  |
-| `DATA_DISCOVERY_WORKERTOOL` | `True` |  |
-| `DATA_MAPPINGTOOL` | `True` |  |
-| `DATA_MAPPING_LEGACYTOOL` | `True` |  |
-| `DOCUMENTSTOOL` | `True` |  |
-| `DSARTOOL` | `True` |  |
-| `ESGTOOL` | `True` |  |
-| `INCIDENTSTOOL` | `True` |  |
-| `INTEGRATIONSTOOL` | `True` |  |
-| `INVENTORYTOOL` | `True` |  |
-| `ISSUES_MANAGEMENTTOOL` | `True` |  |
-| `IT_RISK_MANAGEMENTTOOL` | `True` |  |
-| `MOBILE_APP_CONSENTTOOL` | `True` |  |
-| `OBJECT_MANAGERTOOL` | `True` |  |
-| `POLICY_MANAGEMENTTOOL` | `True` |  |
-| `PRIVACY_NOTICESTOOL` | `True` |  |
-| `TASK_MANAGEMENTTOOL` | `True` |  |
-| `TPRMTOOL` | `True` |  |
-| `TRAININGTOOL` | `True` |  |
-| `UNIVERSAL_CONSENTTOOL` | `True` |  |
-| `USER_PROVISIONINGTOOL` | `True` |  |
-| `ONETRUST_API_MCP_IMAGE` | — | ─── Deployment images ──────────────────────────────────────────────── Supply operator-approved immutable image@sha256 references for deployment. |
-| `ONETRUST_API_AGENT_IMAGE` | — |  |
-| `ONETRUST_TLS_PROFILE` | — | ─── Service-specific TLS selection ──────────────────────────────────── Optional named profile and runtime profile reference; verification stays mandatory. |
-| `ONETRUST_TLS_PROFILE_REF` | — |  |
-| `INGESTTOOL` | — | The drift scanner derives this name from register_ingest_tools, but this connector registers ingest tools directly and does not read this toggle. This is documentation of that limitation, not a working disable switch. |
-
-#### Inherited scion-sdk variables (apply to every connector)
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `HOST` | `127.0.0.1` | Loopback bind host (set an authenticated ingress explicitly) |
-| `PORT` | `8000` | Bind port (HTTP transports) |
-| `MCP_ENABLED_TOOLS` | — | Comma-separated tool allow-list |
-| `MCP_DISABLED_TOOLS` | — | Comma-separated tool deny-list |
-| `MCP_ENABLED_TAGS` | — | Comma-separated tag allow-list |
-| `MCP_DISABLED_TAGS` | — | Comma-separated tag deny-list |
-| `EUNOMIA_TYPE` | `none` | Authorization mode: `none` \| `embedded` \| `remote` |
-| `EUNOMIA_POLICY_FILE` | `mcp_policies.json` | Embedded Eunomia policy file |
-| `EUNOMIA_REMOTE_URL` | — | Remote Eunomia authorization server URL |
-| `ENABLE_OTEL` | `False` | Enable OpenTelemetry export |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | — | OTLP collector endpoint |
-| `MCP_CLIENT_AUTH` | — | Outbound MCP child auth: `oidc-client-credentials` \| `basic` \| `none` |
-| `OIDC_CLIENT_ID` | — | OIDC client id (service-account auth) |
-| `OIDC_CLIENT_SECRET_REF` | `secret://identity/oidc-client-secret` | Runtime secret reference for the OIDC service account |
-| `MCP_BASIC_AUTH_USERNAME` | — | HTTP Basic username (`MCP_CLIENT_AUTH=basic`) |
-| `MCP_BASIC_AUTH_PASSWORD_REF` | `secret://identity/mcp-basic-password` | Runtime secret reference for HTTP Basic auth (`MCP_CLIENT_AUTH=basic`) |
-| `DEBUG` | `False` | Verbose logging |
-| `PYTHONUNBUFFERED` | `1` | Unbuffered stdout (recommended in containers) |
-| `MCP_URL` | `http://localhost:8000/mcp` | URL of the MCP server the agent connects to |
-
-_53 package + 22 inherited variable(s). Auto-generated from `.env.example` + the shared scion-sdk set — do not edit._
-<!-- ENV-VARS-TABLE:END -->
-
-
-| Variable | Description |
-| --- | --- |
-| `ONETRUST_URL` | Tenant host URL, e.g. `https://acme.my.onetrust.com` (overrides region). |
-| `ONETRUST_REGION` | Shared pod when no URL is set: `us`, `eu`, `de`, `uk`, `au`, `ca`, `fr`, `in`, `jp`, `trial`, `uat`, … (default `us`). |
-| `ONETRUST_TOKEN` | Pre-minted OAuth2 bearer token. |
-| `ONETRUST_CLIENT_ID` / `ONETRUST_CLIENT_SECRET` | OAuth2 client-credentials (exchanged at `/api/access/v1/oauth/token`). |
-| `ONETRUST_CONSENT_URL` | Optional host for consent-transaction APIs (privacy portal). |
-| `ONETRUST_WORKER_URL` | Optional on-prem Data Discovery worker-node host. |
-| `TLS_PROFILE` | Named `AgentConfig` transport-security profile; verification is mandatory. |
-| `TLS_PROFILES_REF` | Runtime secret reference for the TLS profile catalog. |
-| `<DOMAIN>TOOL` | Toggle a domain tool, e.g. `INCIDENTSTOOL`, `DSARTOOL`, `CONSENT_RECEIPTSTOOL` (default `True`). |
-
-#### Run in stdio mode (default):
-```bash
-export ONETRUST_URL="https://acme.my.onetrust.com"
-export ONETRUST_TOKEN="your_token"
-onetrust-mcp --transport "stdio"
-```
-
-#### Run in HTTP mode:
-```bash
-export ONETRUST_URL="https://acme.my.onetrust.com"
-export ONETRUST_TOKEN="your_token"
-onetrust-mcp --transport "streamable-http" --host "0.0.0.0" --port "8000"
-```
-
-### Tool Domains
-
-`access_management`, `ai_governance`, `assessments`, `audit_management`,
-`bulk_export`, `cmp`, `compliance_automation`, `consent_interfaces`,
-`consent_receipts`, `cookie_consent`, `cookie_consent_legacy`,
-`cookie_domain_data`, `cross_device_consent`, `data_catalog`, `data_discovery`,
-`data_discovery_worker`, `data_mapping`, `data_mapping_legacy`, `documents`,
-`dsar`, `esg`, `incidents`, `integrations`, `inventory`, `issues_management`,
-`it_risk_management`, `mobile_app_consent`, `object_manager`, `policy_management`,
-`privacy_notices`, `task_management`, `tprm`, `training`, `universal_consent`,
-`user_provisioning` — plus `custom_api` (a raw REST escape hatch).
-
-### Available MCP Tools
-
-<!-- This table is auto-generated by `python -m scion_sdk.mcp.readme_tools` — do not edit by hand. -->
-
-<!-- MCP-TOOLS-TABLE:START -->
-
-#### Intent tools
-
-| MCP Tool | Kind | Description |
-|----------|------|-------------|
-| `onetrust_access_management` | intent | Manage OneTrust access management operations. |
-| `onetrust_ai_governance` | intent | Manage OneTrust ai governance operations. |
-| `onetrust_api_request` | intent | Execute an arbitrary OneTrust REST API request directly. |
-| `onetrust_assessments` | intent | Manage OneTrust assessments operations. |
-| `onetrust_audit_management` | intent | Manage OneTrust audit management operations. |
-| `onetrust_bulk_export` | intent | Manage OneTrust bulk export operations. |
-| `onetrust_cmp` | intent | Manage OneTrust cmp operations. |
-| `onetrust_compliance_automation` | intent | Manage OneTrust compliance automation operations. |
-| `onetrust_consent_interfaces` | intent | Manage OneTrust consent interfaces operations. |
-| `onetrust_consent_receipts` | intent | Manage OneTrust consent receipts operations. |
-| `onetrust_cookie_consent` | intent | Manage OneTrust cookie consent operations. |
-| `onetrust_cookie_consent_legacy` | intent | Manage OneTrust cookie consent legacy operations. |
-| `onetrust_cookie_domain_data` | intent | Manage OneTrust cookie domain data operations. |
-| `onetrust_cross_device_consent` | intent | Manage OneTrust cross device consent operations. |
-| `onetrust_data_catalog` | intent | Manage OneTrust data catalog operations. |
-| `onetrust_data_discovery` | intent | Manage OneTrust data discovery operations. |
-| `onetrust_data_discovery_worker` | intent | Manage OneTrust data discovery worker operations. |
-| `onetrust_data_mapping` | intent | Manage OneTrust data mapping operations. |
-| `onetrust_data_mapping_legacy` | intent | Manage OneTrust data mapping legacy operations. |
-| `onetrust_documents` | intent | Manage OneTrust documents operations. |
-| `onetrust_dsar` | intent | Manage OneTrust dsar operations. |
-| `onetrust_esg` | intent | Manage OneTrust esg operations. |
-| `onetrust_incidents` | intent | Manage OneTrust incidents operations. |
-| `onetrust_ingest_assessments` | intent | Ingest OneTrust assessments into the KG as typed :Assessment nodes + :Document summaries. |
-| `onetrust_ingest_cookies` | intent | Ingest OneTrust cookie-scan results into the KG as typed :Cookie (+ :CookieDomain) nodes. |
-| `onetrust_ingest_inventories` | intent | Ingest OneTrust data-inventory records into the KG as typed :Inventory (+ :DataElement) nodes. |
-| `onetrust_integrations` | intent | Manage OneTrust integrations operations. |
-| `onetrust_inventory` | intent | Manage OneTrust inventory operations. |
-| `onetrust_issues_management` | intent | Manage OneTrust issues management operations. |
-| `onetrust_it_risk_management` | intent | Manage OneTrust it risk management operations. |
-| `onetrust_mobile_app_consent` | intent | Manage OneTrust mobile app consent operations. |
-| `onetrust_object_manager` | intent | Manage OneTrust object manager operations. |
-| `onetrust_policy_management` | intent | Manage OneTrust policy management operations. |
-| `onetrust_privacy_notices` | intent | Manage OneTrust privacy notices operations. |
-| `onetrust_task_management` | intent | Manage OneTrust task management operations. |
-| `onetrust_tprm` | intent | Manage OneTrust tprm operations. |
-| `onetrust_training` | intent | Manage OneTrust training operations. |
-| `onetrust_universal_consent` | intent | Manage OneTrust universal consent operations. |
-| `onetrust_user_provisioning` | intent | Manage OneTrust user provisioning operations. |
-
-_39 intent tool(s) · 0 operation(s). Call an operation as `act(op='<operation>', params={...})` (`ask` for reads); `find(op='<operation>')` returns its arguments. An operation is enabled unless its `<DOMAIN>TOOL` toggle is set false. Auto-generated — do not edit._
-<!-- MCP-TOOLS-TABLE:END -->
-
-### MCP Configuration Examples
-
-<!-- MCP-CONFIG-EXAMPLES:START -->
-
-> **Install the connector-focused `[mcp]` extra.** Examples use `onetrust-api[mcp]` to add
-> FastMCP / FastAPI through `scion-sdk[mcp]`; the required Meristem core
-> still carries `medulla`. The `[agent-runtime]` extra additionally
-> enables model orchestration.
-
-#### stdio Transport (local IDEs — Cursor, Claude Desktop, VS Code)
-
-```json
-{
-  "mcpServers": {
-    "onetrust-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "onetrust-api[mcp]",
-        "onetrust-mcp"
-      ],
-      "env": {
-        "ACCESS_MANAGEMENTTOOL": "True",
-        "AI_GOVERNANCETOOL": "True",
-        "ASSESSMENTSTOOL": "True",
-        "AUDIT_MANAGEMENTTOOL": "True",
-        "BULK_EXPORTTOOL": "True",
-        "CMPTOOL": "True",
-        "COMPLIANCE_AUTOMATIONTOOL": "True",
-        "CONSENT_INTERFACESTOOL": "True",
-        "CONSENT_RECEIPTSTOOL": "True",
-        "COOKIE_CONSENTTOOL": "True",
-        "COOKIE_CONSENT_LEGACYTOOL": "True",
-        "COOKIE_DOMAIN_DATATOOL": "True",
-        "CROSS_DEVICE_CONSENTTOOL": "True",
-        "CUSTOM_APITOOL": "True",
-        "DATA_CATALOGTOOL": "True",
-        "DATA_DISCOVERYTOOL": "True",
-        "DATA_DISCOVERY_WORKERTOOL": "True",
-        "DATA_MAPPINGTOOL": "True",
-        "DATA_MAPPING_LEGACYTOOL": "True",
-        "DOCUMENTSTOOL": "True",
-        "DSARTOOL": "True",
-        "ESGTOOL": "True",
-        "INCIDENTSTOOL": "True",
-        "INTEGRATIONSTOOL": "True",
-        "INVENTORYTOOL": "True",
-        "ISSUES_MANAGEMENTTOOL": "True",
-        "IT_RISK_MANAGEMENTTOOL": "True",
-        "MOBILE_APP_CONSENTTOOL": "True",
-        "OBJECT_MANAGERTOOL": "True",
-        "ONETRUST_REGION": "us",
-        "POLICY_MANAGEMENTTOOL": "True",
-        "PRIVACY_NOTICESTOOL": "True",
-        "TASK_MANAGEMENTTOOL": "True",
-        "TPRMTOOL": "True",
-        "TRAININGTOOL": "True",
-        "UNIVERSAL_CONSENTTOOL": "True",
-        "USER_PROVISIONINGTOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Runtime references require an alias-aware launcher such as Arbora. Other
-launchers must omit those entries and inject the resolved values through their
-own runtime secret boundary.
-
-#### Streamable-HTTP Transport (networked / production)
-
-```json
-{
-  "mcpServers": {
-    "onetrust-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "onetrust-api[mcp]",
-        "onetrust-mcp",
-        "--transport",
-        "streamable-http",
-        "--port",
-        "8000"
-      ],
-      "env": {
-        "TRANSPORT": "streamable-http",
-        "HOST": "127.0.0.1",
-        "PORT": "8000",
-        "ACCESS_MANAGEMENTTOOL": "True",
-        "AI_GOVERNANCETOOL": "True",
-        "ASSESSMENTSTOOL": "True",
-        "AUDIT_MANAGEMENTTOOL": "True",
-        "BULK_EXPORTTOOL": "True",
-        "CMPTOOL": "True",
-        "COMPLIANCE_AUTOMATIONTOOL": "True",
-        "CONSENT_INTERFACESTOOL": "True",
-        "CONSENT_RECEIPTSTOOL": "True",
-        "COOKIE_CONSENTTOOL": "True",
-        "COOKIE_CONSENT_LEGACYTOOL": "True",
-        "COOKIE_DOMAIN_DATATOOL": "True",
-        "CROSS_DEVICE_CONSENTTOOL": "True",
-        "CUSTOM_APITOOL": "True",
-        "DATA_CATALOGTOOL": "True",
-        "DATA_DISCOVERYTOOL": "True",
-        "DATA_DISCOVERY_WORKERTOOL": "True",
-        "DATA_MAPPINGTOOL": "True",
-        "DATA_MAPPING_LEGACYTOOL": "True",
-        "DOCUMENTSTOOL": "True",
-        "DSARTOOL": "True",
-        "ESGTOOL": "True",
-        "INCIDENTSTOOL": "True",
-        "INTEGRATIONSTOOL": "True",
-        "INVENTORYTOOL": "True",
-        "ISSUES_MANAGEMENTTOOL": "True",
-        "IT_RISK_MANAGEMENTTOOL": "True",
-        "MOBILE_APP_CONSENTTOOL": "True",
-        "OBJECT_MANAGERTOOL": "True",
-        "ONETRUST_REGION": "us",
-        "POLICY_MANAGEMENTTOOL": "True",
-        "PRIVACY_NOTICESTOOL": "True",
-        "TASK_MANAGEMENTTOOL": "True",
-        "TPRMTOOL": "True",
-        "TRAININGTOOL": "True",
-        "UNIVERSAL_CONSENTTOOL": "True",
-        "USER_PROVISIONINGTOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Alternatively, connect to a pre-deployed Streamable-HTTP instance by `url`:
-
-```json
-{
-  "mcpServers": {
-    "onetrust-mcp": {
-      "url": "http://localhost:8000/onetrust-mcp/mcp"
-    }
-  }
-}
-```
-
-Run a reviewed container image as a least-privilege stdio child (no
-listener or published port):
+## Use it through Arbora
 
 ```bash
-docker run -i --rm \
-  --read-only \
-  --cap-drop=ALL \
-  --security-opt=no-new-privileges \
-  --pids-limit=256 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-  -e TRANSPORT=stdio \
-  -e ACCESS_MANAGEMENTTOOL=True \
-  -e AI_GOVERNANCETOOL=True \
-  -e ASSESSMENTSTOOL=True \
-  -e AUDIT_MANAGEMENTTOOL=True \
-  -e BULK_EXPORTTOOL=True \
-  -e CMPTOOL=True \
-  -e COMPLIANCE_AUTOMATIONTOOL=True \
-  -e CONSENT_INTERFACESTOOL=True \
-  -e CONSENT_RECEIPTSTOOL=True \
-  -e COOKIE_CONSENTTOOL=True \
-  -e COOKIE_CONSENT_LEGACYTOOL=True \
-  -e COOKIE_DOMAIN_DATATOOL=True \
-  -e CROSS_DEVICE_CONSENTTOOL=True \
-  -e CUSTOM_APITOOL=True \
-  -e DATA_CATALOGTOOL=True \
-  -e DATA_DISCOVERYTOOL=True \
-  -e DATA_DISCOVERY_WORKERTOOL=True \
-  -e DATA_MAPPINGTOOL=True \
-  -e DATA_MAPPING_LEGACYTOOL=True \
-  -e DOCUMENTSTOOL=True \
-  -e DSARTOOL=True \
-  -e ESGTOOL=True \
-  -e INCIDENTSTOOL=True \
-  -e INTEGRATIONSTOOL=True \
-  -e INVENTORYTOOL=True \
-  -e ISSUES_MANAGEMENTTOOL=True \
-  -e IT_RISK_MANAGEMENTTOOL=True \
-  -e MOBILE_APP_CONSENTTOOL=True \
-  -e OBJECT_MANAGERTOOL=True \
-  -e ONETRUST_REGION=us \
-  -e POLICY_MANAGEMENTTOOL=True \
-  -e PRIVACY_NOTICESTOOL=True \
-  -e TASK_MANAGEMENTTOOL=True \
-  -e TPRMTOOL=True \
-  -e TRAININGTOOL=True \
-  -e UNIVERSAL_CONSENTTOOL=True \
-  -e USER_PROVISIONINGTOOL=True \
-  registry.example.invalid/onetrust-api@sha256:<digest> onetrust-mcp
+arbora plugin install --harness <harness>
 ```
 
-For containerized network HTTP, supply an authenticated TLS ingress (or
-direct server TLS), exact `MCP_ALLOWED_HOSTS`, and an exact trusted-proxy
-CIDR policy through the operator-owned deployment profile. The generator
-does not emit an unauthenticated non-loopback listener.
+`<harness>` is one of `claude-code`, `opencode`, `codex`, `grok`. Then ask your harness to find the tools: `find(intent="Onetrust tools")`. Arbora serves this connector as the fleet server `onetrust-api`.
 
-_Auto-generated from the code-read env surface (package vars) — do not edit._
-<!-- MCP-CONFIG-EXAMPLES:END -->
+If `find` does not list the tools, the connector is not enabled in your Arbora yet. Ask the operator of your Arbora to enable `onetrust-api`, or start it yourself as below.
 
----
-
-## A2A Agent
-
-### Run A2A Server
-```bash
-export ONETRUST_URL="https://acme.my.onetrust.com"
-export ONETRUST_TOKEN="your_token"
-onetrust-agent --provider openai --model-id gpt-4o --api-key sk-...
-```
-
----
-
-## Docker
-
-### Build
+Without Arbora, install the package and start the server yourself:
 
 ```bash
-docker build -t onetrust-api .
+pip install onetrust-api
+ONETRUST_URL=https://yourcompany.onetrust.com ONETRUST_CLIENT_ID=your-client-id ONETRUST_CLIENT_SECRET=your-client-secret onetrust-api --transport stdio
 ```
 
-### Run MCP Server
+## Example
+
+Returns the list of users in your OneTrust tenant; nothing is changed.
+
+```python
+act(
+    op="fleet.call",
+    params={
+        "server": "onetrust-api",
+        "tool": "onetrust_get_all_users_using_get",
+        "arguments": {},
+    },
+)
+```
+
+## Tools by purpose
+
+600 tools; 223 only read and change nothing. The last column names every tool that changes or removes data.
+
+| Purpose | What you can do | Tools that change or remove data |
+|---|---|---|
+| Knowledge graph | Load assessments, cookies and inventories into the knowledge graph as typed nodes. | `onetrust_ingest_assessments`, `onetrust_ingest_cookies`, `onetrust_ingest_inventories` |
+| Raw API call | Call any OneTrust API path directly. | `onetrust_api_request` |
+| Training courses | List courses and enrol, check and remove learners. | `onetrust_enroll_users_to_course_using_post`, `onetrust_get_enrollment_details_using_post`, `onetrust_un_enroll_user_using_delete` |
+| Emissions | Add emission factors and emission transactions and list the factors. | `onetrust_add_emission_factor`, `onetrust_add_emission_transaction`, `onetrust_find_all_by_type_and_criteria` |
+| Risks | Create, review, approve and close risks and link threats, vulnerabilities and controls to them. | `onetrust_add_controls_to_risk_using_post`, `onetrust_add_threat_to_risk`, `onetrust_add_threat_using_post_1`, `onetrust_add_threats_using_post`, `onetrust_add_vulnerabilities_to_risk`, `onetrust_add_vulnerabilities_using_post`, `onetrust_add_vulnerability_using_post_1`, `onetrust_approve_risk_using_put`, `onetrust_change_risk_stage_using_post`, `onetrust_create_assessment_risk_using_post`, `onetrust_create_risk_using_post`, `onetrust_create_stand_alone_risk_using_post`, `onetrust_create_update_risk_using_put`, `onetrust_delete_risk_using_delete`, `onetrust_find_threats_by_criteria_using_post`, `onetrust_find_vulnerabilities_by_criteria_using_post`, `onetrust_get_linked_risks_information_using_post`, `onetrust_get_risk_page_view_using_post`, `onetrust_grant_risk_exception_using_put`, `onetrust_remove_threat_using_delete`, `onetrust_remove_vulnerability_using_delete`, `onetrust_reopen_risk_using_put`, `onetrust_request_risk_exception_using_put`, `onetrust_send_back_risk_using_put`, `onetrust_submit_risk_using_put`, `onetrust_unlink_risks_from_entity_using_post`, `onetrust_update_risk_approvers_using_put`, `onetrust_update_risk_categories_using_put`, `onetrust_update_risk_owners_using_put`, `onetrust_update_risk_using_patch`, `onetrust_update_risk_using_put`, `onetrust_update_threats_using_put`, `onetrust_update_vulnerabilities_using_put` |
+| Audits and policies | Run audits, manage audit scopes and policies and read their versions and documents. | `onetrust_add_document_to_policy`, `onetrust_create_policy`, `onetrust_create_policy_versions`, `onetrust_delete_audit_using_delete`, `onetrust_delete_scope_using_delete`, `onetrust_get_audit_list_page_using_post`, `onetrust_get_audit_workpaper_list_view_using_post`, `onetrust_validate_and_create_audit_using_post`, `onetrust_validate_and_reassign_scopes_using_put`, `onetrust_validate_and_update_audit_using_put` |
+| Data subjects and identities | Look up, create, merge, group and delete the people whose data you hold, their linked identities and deletion certificates. | `onetrust_create_data_subject_group_v4`, `onetrust_create_data_subject_using_post`, `onetrust_create_linked_identity_group_using_post`, `onetrust_create_or_update_data_subject_using_post`, `onetrust_delete_data_subject_profile_using_delete`, `onetrust_delete_data_subject_using_delete`, `onetrust_delete_data_subject_using_ttl`, `onetrust_delete_merge_request_using_delete`, `onetrust_get_personal_data_for_relationships_using_post`, `onetrust_get_personal_data_for_relationships_using_post_1`, `onetrust_merge_data_subjects_using_post`, `onetrust_merge_datasubject_using_post`, `onetrust_schedule_merge_request_using_post`, `onetrust_search_data_subjects_by_element_v4`, `onetrust_search_data_subjects_post_using_post`, `onetrust_update_advanced_attributes_for_personal_data_association_using_put`, `onetrust_update_data_subject_group_v4`, `onetrust_update_linked_identity_group_using_put`, `onetrust_update_preferences_for_data_subject_api_using_put`, `onetrust_update_primary_record_using_put` |
+| Data sources and discovery | Manage data sources and scan profiles, run and follow scan jobs, and catalogue and classify discovered data with detectors, glossary terms and tags. | `onetrust_add_data_discovery_using_put`, `onetrust_add_or_update_tags_using_put`, `onetrust_cancel_job_using_patch`, `onetrust_cancel_scan_job`, `onetrust_catalog_data_using_post`, `onetrust_classify_data_using_post`, `onetrust_create_credential`, `onetrust_create_data_asset_tag_associations_v1`, `onetrust_create_data_asset_term_associations_v1`, `onetrust_create_data_category_using_post`, `onetrust_create_data_classification_using_post`, `onetrust_create_data_element_using_post`, `onetrust_create_detector`, `onetrust_create_index`, `onetrust_create_job_using_post`, `onetrust_create_job_using_post_x`, `onetrust_create_or_upsert_data_asset_v1`, `onetrust_create_tag_v2`, `onetrust_create_term_using_post`, `onetrust_create_v2_using_post`, `onetrust_create_v2_using_post_x`, `onetrust_data_discovery_updates_using_post`, `onetrust_delete_credential`, `onetrust_delete_data_asset_tag_associations_v1`, `onetrust_delete_data_asset_term_associations_v1`, `onetrust_delete_data_asset_v1`, `onetrust_delete_data_category_using_delete`, `onetrust_delete_data_classification_using_delete`, `onetrust_delete_data_element_using_delete`, `onetrust_delete_detector`, `onetrust_delete_scan_profile_using_delete_1`, `onetrust_delete_system_using_delete_1`, `onetrust_external_search`, `onetrust_external_search_using_continuationtoken`, `onetrust_unstructured_data_discovery_updates_using_post`, `onetrust_update_credential`, `onetrust_update_data_asset_v1`, `onetrust_update_detector`, `onetrust_update_job_status_using_put`, `onetrust_update_v2_using_put`, `onetrust_update_v2_using_put_x`, `onetrust_upsert_source_system_v3_using_put` |
+| Websites, cookies and banners | Scan websites, categorise cookies, manage domains, publish consent banner scripts and SDKs and read scan results. | `onetrust_add_scans`, `onetrust_archive_scans`, `onetrust_assign_entities_to_geo_rule_group`, `onetrust_bulk_add_cookies`, `onetrust_bulk_cancel_domain_schedule`, `onetrust_bulk_delete_cookies`, `onetrust_bulk_edit_cookies`, `onetrust_cancel_scan`, `onetrust_check_scans_status`, `onetrust_create_application`, `onetrust_create_domain_group`, `onetrust_create_domain_group_using_post`, `onetrust_create_new_cookie`, `onetrust_delete_domain`, `onetrust_get_categorized_cookies`, `onetrust_get_categorized_cookies_using_get`, `onetrust_get_categorized_cookies_with_cookie_ids_using_get`, `onetrust_get_cookie_reports_using_post`, `onetrust_get_cookies_by_filter`, `onetrust_publish_app_script`, `onetrust_publish_script_to_site`, `onetrust_publish_to_site_using_put`, `onetrust_recategorize_cookies_by_scan`, `onetrust_request_bulk_add_domain_using_post`, `onetrust_scan_application`, `onetrust_schedule_scans`, `onetrust_update_application_branding_attributes_for_public_api`, `onetrust_update_branding_attributes_for_public_api`, `onetrust_update_cookie` |
+| Consent, preferences and privacy notices | Manage consent receipts, collection points, purposes, consent groups, preference centres, privacy notices and withdrawals of consent. | `onetrust_add_consent_groups_to_consent_group_using_post`, `onetrust_add_data_subjects_to_consent_group_using_post`, `onetrust_add_purpose_rules_to_consent_group_using_post`, `onetrust_create_bulk_consent_receipt_using_post`, `onetrust_create_collection_point_using_post`, `onetrust_create_consent_group_using_post`, `onetrust_create_consent_receipt_using_post`, `onetrust_create_custom_preference_using_post`, `onetrust_create_identified_consent_receipt_using_post`, `onetrust_create_new_purpose_version_using_post`, `onetrust_create_purpose_using_post`, `onetrust_create_version_using_post`, `onetrust_cross_device_consent_using_delete`, `onetrust_delete_consent_group_purpose_rule_using_delete`, `onetrust_delete_data_subject_profiles_using_delete`, `onetrust_delete_data_subjects_to_consent_group_using_delete`, `onetrust_delete_purpose_from_data_subject_using_delete`, `onetrust_delete_purpose_from_data_subjects_using_ttl`, `onetrust_disable_collection_point_using_put`, `onetrust_edit_collection_point_using_put`, `onetrust_edit_custom_preference_using_put`, `onetrust_edit_purpose_using_put`, `onetrust_get_receipt_list_details_using_post`, `onetrust_get_transactions_using_post`, `onetrust_post_log_consent`, `onetrust_publish_purpose_using_put`, `onetrust_remove_all_consent_attachment_refs`, `onetrust_remove_given_consent_attachment_refs`, `onetrust_set_retirement_using_put`, `onetrust_unlink_consent_group_using_delete`, `onetrust_update_consent_group_settings_using_put`, `onetrust_update_purpose_rules_to_consent_group_using_put`, `onetrust_upload_consent_attachments`, `onetrust_withdraw_preferences_api_using_delete`, `onetrust_withdraw_transaction_behalf_of_datasubject_using_put` |
+| Access requests | Receive, queue, resolve and verify privacy requests and their deadlines and subtasks. | `onetrust_add_comments_using_put`, `onetrust_add_new_resolution_using_post`, `onetrust_bulk_delete_using_put`, `onetrust_complete_sub_task_using_put`, `onetrust_create_request_queue_from_message_using_post`, `onetrust_create_request_queue_v2_using_post`, `onetrust_create_sub_task_from_template_using_post`, `onetrust_create_sub_task_using_post`, `onetrust_create_v2_verification_method_using_post`, `onetrust_delete_resolution_using_delete`, `onetrust_get_all_subtasks_v3_using_post`, `onetrust_link_requests_using_put`, `onetrust_move_status_by_request_ref_id_using_put`, `onetrust_pause_or_resume_deadline_using_put`, `onetrust_reprocess_subtask_using_put`, `onetrust_search_for_request_using_post`, `onetrust_update_custom_fields_using_put`, `onetrust_update_resolution_using_put`, `onetrust_update_sub_task_using_put`, `onetrust_update_subtask_status_using_put`, `onetrust_update_v2_verification_method_using_put` |
+| Controls and evidence | Manage controls, their implementations and the evidence attached to them. | `onetrust_add_attachments_to_implementation_using_post`, `onetrust_add_control_using_post`, `onetrust_add_controls_to_inventory_using_post`, `onetrust_add_evidence_implementation_attachment`, `onetrust_bulk_create_links_using_post`, `onetrust_find_all_control_implementations_attributes_and_options_by_using_post`, `onetrust_find_all_control_implementations_using_post`, `onetrust_find_all_evidences_by_search_criteria_1`, `onetrust_find_associated_control_implementations_using_post`, `onetrust_find_controls_by_criteria_using_post_1`, `onetrust_remove_control_implementation_by_entity_and_implementation_id_using_delete`, `onetrust_remove_control_using_delete_1`, `onetrust_update_control_implementation_by_implementation_id_using_put`, `onetrust_update_control_using_put_1` |
+| Assessments | Create, run, review, reassign, archive and export assessments and read their results. | `onetrust_add_manual_assessment_links_using_post`, `onetrust_approve_assessment_using_post`, `onetrust_archive_assessments_using_put`, `onetrust_create_assessment_using_post`, `onetrust_create_assessment_using_post_1`, `onetrust_create_bulk_assessment_using_post`, `onetrust_create_task_using_post_x`, `onetrust_edit_workpaper_details_using_post`, `onetrust_get_assessments_using_post`, `onetrust_reassess_assessment_using_post`, `onetrust_reassign_assessment_using_put`, `onetrust_reopen_assessment_using_post`, `onetrust_review_assessment_using_post`, `onetrust_send_back_assessment_to_in_progress_using_post`, `onetrust_share_results_summary_using_post`, `onetrust_soft_delete_assessment_using_put`, `onetrust_submit_assessment_using_post`, `onetrust_submit_responses_using_post`, `onetrust_unarchive_assessments_using_put`, `onetrust_update_basic_assessment_details_using_patch` |
+| Workflows, templates and stages | List, import, export and delete workflow and assessment templates and move records to a workflow stage. | `onetrust_assign_stage_by_name`, `onetrust_assign_stage_by_name_1`, `onetrust_assign_stage_by_name_x`, `onetrust_delete_template_versions_using_delete`, `onetrust_import_template_by_id_using_post`, `onetrust_import_workflow_using_post_1` |
+| Tasks, issues and incidents | Create, assign and update tasks, issues, incidents and initiatives and the links between them. | `onetrust_create_incident_using_post`, `onetrust_create_inventory_links`, `onetrust_create_issue_relationship_links_using_post`, `onetrust_create_issue_using_post`, `onetrust_create_task_using_post`, `onetrust_create_task_using_post_1`, `onetrust_create_task_using_post_1_x`, `onetrust_find_all_initiatives_by_filter_using_post`, `onetrust_find_all_issues_by_filter_using_post`, `onetrust_search_incidents_using_post`, `onetrust_update_incident_using_put`, `onetrust_update_initiative_using_put`, `onetrust_update_issue_using_patch`, `onetrust_update_issue_using_put`, `onetrust_update_task_using_put`, `onetrust_update_task_using_put_1`, `onetrust_update_task_using_put_1_x` |
+| Vendors, engagements and projects | Manage vendors and their contracts, engagements, projects and models. | `onetrust_create_engagement_using_post`, `onetrust_create_model_using_post`, `onetrust_create_project_using_post`, `onetrust_create_vendor_contract_using_post`, `onetrust_delete_model_using_delete`, `onetrust_delete_project_using_delete`, `onetrust_find_model_basic_details_by_query_criteria_using_post`, `onetrust_find_models_by_list_criteria_using_post`, `onetrust_find_project_basic_details_by_query_criteria_using_post`, `onetrust_find_projects_by_list_criteria_using_post`, `onetrust_link_vendor_inventory_to_parent_vendor_id_using_post`, `onetrust_load_engagement_using_get`, `onetrust_remove_engagement_using_delete`, `onetrust_remove_vendor_contract_using_delete`, `onetrust_search_contract_by_vendor_and_criteria_using_post`, `onetrust_update_engagement_status`, `onetrust_update_engagement_using_patch`, `onetrust_update_engagement_using_put`, `onetrust_update_model_using_put`, `onetrust_update_project_using_put`, `onetrust_update_vendor_contract_using_put` |
+| Organizations | Create, change and delete organizations and read the organization tree. | `onetrust_create_organization_using_post`, `onetrust_delete_organization_post`, `onetrust_set_user_default_organization_v2`, `onetrust_update_organization_using_put` |
+| Users and groups | Create, change and delete users and user groups, their members and roles, and read sign-in activity. | `onetrust_add_access_levels_for_user_group_by_id_v2`, `onetrust_add_amember_for_user_group_by_id_v2`, `onetrust_add_members_using_post`, `onetrust_add_multiple_members_for_user_group_by_id_v2`, `onetrust_add_user_access_level_v2`, `onetrust_create_group`, `onetrust_create_user`, `onetrust_create_user_group_using_post`, `onetrust_create_user_group_v2`, `onetrust_create_user_using_post`, `onetrust_create_user_v2`, `onetrust_delete_group`, `onetrust_delete_user_group_by_id_v2`, `onetrust_delete_user_group_using_delete`, `onetrust_delete_user_using_delete`, `onetrust_delete_using_delete`, `onetrust_modify_group`, `onetrust_modify_user`, `onetrust_patch_user_using_patch`, `onetrust_remove_access_level_for_user_group_by_id_v2`, `onetrust_remove_amember_for_user_group_by_id_v2`, `onetrust_remove_members_using_delete`, `onetrust_remove_multiple_members_for_user_group_by_id_v2`, `onetrust_remove_user_access_level_v2`, `onetrust_update_access_level_for_user_group_by_id_v2`, `onetrust_update_group`, `onetrust_update_group_members_using_patch`, `onetrust_update_group_members_using_put`, `onetrust_update_user`, `onetrust_update_user_group_by_id_v2`, `onetrust_update_user_group_using_put`, `onetrust_update_user_using_put`, `onetrust_update_user_v2` |
+| Inventories and linked records | Create, find, link and change inventory records such as assets, processing activities and custom objects, and the relations between them. | `onetrust_add_entity_using_entity_type_id_or_entity_type_name_using_post`, `onetrust_add_entity_using_entity_type_id_or_entity_type_name_using_post_x`, `onetrust_add_relationship_between_entities_using_post`, `onetrust_copy_inventory_using_post`, `onetrust_create_custom_link_type_using_post`, `onetrust_create_inventory_relations_using_post`, `onetrust_create_inventory_using_post`, `onetrust_create_link_record_between_entities_using_link_type_id_using_post`, `onetrust_create_link_record_between_entities_using_link_type_id_using_post_x`, `onetrust_create_relations_using_post`, `onetrust_delete_inventory_relations_using_relationship_type_name`, `onetrust_delete_inventory_relations_using_relationship_type_name_1`, `onetrust_delete_inventory_using_delete`, `onetrust_delete_link_record_by_id_and_type_using_link_type_id_using_delete`, `onetrust_delete_link_record_by_id_and_type_using_link_type_id_using_delete_x`, `onetrust_delete_relations_using_delete`, `onetrust_delete_using_entity_type_id_or_entity_type_name_using_delete`, `onetrust_delete_using_entity_type_id_or_entity_type_name_using_delete_x`, `onetrust_enabled_custom_entity_type_using_put`, `onetrust_enabled_custom_entity_type_using_put_1`, `onetrust_find_all_by_link_type_and_criteria_using_post`, `onetrust_find_all_by_type_and_criteria_using_post`, `onetrust_find_all_by_type_and_criteria_using_post_1`, `onetrust_find_all_by_type_id_and_criteria_using_post`, `onetrust_find_all_by_type_id_and_criteria_using_post_x`, `onetrust_find_entity_basic_details_by_type_and_criteria_using_post`, `onetrust_find_entity_basic_details_by_type_and_criteria_using_post_x`, `onetrust_get_list_of_inventories_by_filter_criteria_using_post`, `onetrust_get_related_entities_for_an_entity_using_post`, `onetrust_link_asset_inventory_to_parent_asset_id_using_post`, `onetrust_link_legal_entity_inventory_to_parent_legal_entity_id_using_post`, `onetrust_link_or_unlink_inventory_relationships_using_relationship_using_put`, `onetrust_link_or_unlink_inventory_relationships_using_relationship_using_put_1`, `onetrust_link_processing_activity_inventory_to_parent_processing_activity_id_using_post`, `onetrust_list_all_inventory_relationships_using_post`, `onetrust_set_inventory_as_parent_inventory_using_put`, `onetrust_unlink_child_inventory_from_hierarchy_using_delete`, `onetrust_unset_inventory_as_parent_inventory_using_put`, `onetrust_update_custom_entity_type_using_patch`, `onetrust_update_custom_entity_type_using_patch_1`, `onetrust_update_inventory_association_using_put`, `onetrust_update_inventory_relations_using_entity_type_name`, `onetrust_update_inventory_relations_using_entity_type_name_1`, `onetrust_update_inventory_status_by_id_using_put`, `onetrust_update_inventory_using_put`, `onetrust_update_relations_using_put`, `onetrust_update_using_entity_type_id_or_entity_type_name_using_patch`, `onetrust_update_using_entity_type_id_or_entity_type_name_using_patch_x`, `onetrust_upsert_inventory_using_put` |
+| Schemas, attributes and fields | Read and change the schemas, attributes, options and custom fields that describe your records. | `onetrust_add_attribute_using_post`, `onetrust_add_attribute_using_post_x`, `onetrust_add_options_using_post`, `onetrust_add_options_using_post_x`, `onetrust_disable_attribute_using_put`, `onetrust_disable_attribute_using_put_x`, `onetrust_enable_attribute_using_put`, `onetrust_enable_attribute_using_put_x` |
+| Exports, files and account | Start exports and read their runs, upload and locate files, read credits and metrics, and get API tokens. | `onetrust_cancel_bulk_export_delete`, `onetrust_fetch_metrics_details`, `onetrust_file_upload`, `onetrust_get_oauth_token`, `onetrust_start_export_run_post` |
+
+## Settings
+
+| Setting | Required | What it does |
+|---|---|---|
+| `ONETRUST_URL` | yes | The address of your OneTrust tenant. |
+| `ONETRUST_CLIENT_ID` | yes | The client id of an OAuth client created in OneTrust, used to get access tokens. |
+| `ONETRUST_CLIENT_SECRET` | yes | The client secret that goes with the client id. |
+| `ONETRUST_TOKEN` | no | A ready-made access token, used instead of a client id and secret. |
+| `ONETRUST_REGION` | no | The region of your tenant; defaults to us. |
+| `ONETRUST_CONSENT_URL` | no | The address of the consent service, when it differs from the main one. |
+
+Transport, port, TLS profile and telemetry settings that every connector shares come from the SDK (`SCION_*` and `MCP_*`; see the scion-sdk documentation). Secrets are never written to logs.
+
+## Development
 
 ```bash
-docker run -d \
-  --name onetrust-api-mcp \
-  -p 8000:8000 \
-  -e TRANSPORT=streamable-http \
-  -e PORT=8000 \
-  -e ONETRUST_URL="https://acme.my.onetrust.com" \
-  -e ONETRUST_TOKEN="your_token" \
-  example/onetrust-api:mcp
+scripts/bootstrap.sh
+uv run pytest
 ```
 
-> The `:mcp` tag is the **MCP-serving image** (built from
-> `docker/Dockerfile --target mcp`, installing `onetrust-api[mcp]`). The default
-> the immutable agent image is the **full agent image** (`--target agent`, `onetrust-api[agent]`)
-> which also bundles the Pydantic AI agent and the medulla engine — use it
-> when the operator run `onetrust-agent` (the agent), not just the MCP server. See
-> [Container images](#container-images-mcp-vs-agent).
+Architecture and the full environment-variable reference are in [`docs/`](docs/).
 
-### Deploy with Docker Compose
+## License
 
-```yaml
-services:
-  onetrust-api-mcp:
-    image: example/onetrust-api:mcp
-    environment:
-      - HOST=0.0.0.0
-      - PORT=8000
-      - TRANSPORT=streamable-http
-      - ONETRUST_URL=https://acme.my.onetrust.com
-      - ONETRUST_TOKEN=your_token
-    ports:
-      - 8000:8000
-```
-
----
-
-## Environment Variables
-
-Every variable the server reads. See [`.env.example`](.env.example) for a copy-paste
-starting point.
-
-### Connection & credentials (OneTrust)
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `ONETRUST_URL` | Tenant host URL, e.g. `https://acme.my.onetrust.com` (overrides `ONETRUST_REGION`) | — |
-| `ONETRUST_REGION` | Shared regional pod when no URL is set: `us`, `eu`, `de`, `uk`, `au`, `ca`, `fr`, `in`, `jp`, `trial`, `uat`, … | `us` |
-| `ONETRUST_TOKEN` | Pre-minted OAuth2 bearer token | — |
-| `ONETRUST_CLIENT_ID` | OAuth2 client-credentials client id (exchanged at `/api/access/v1/oauth/token`) | — |
-| `ONETRUST_CLIENT_SECRET` | OAuth2 client-credentials client secret | — |
-| `ONETRUST_CONSENT_URL` | Optional host for consent-transaction APIs (privacy portal) | — |
-| `ONETRUST_WORKER_URL` | Optional on-prem Data Discovery worker-node host | — |
-| `TLS_PROFILE` | Named `AgentConfig` transport-security profile; verification is mandatory | — |
-| `TLS_PROFILES_REF` | Runtime secret reference for the TLS profile catalog | — |
-
-### MCP server / transport
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `TRANSPORT` | `stdio`, `streamable-http`, or `sse` | `stdio` |
-| `HOST` | Bind host (HTTP transports) | `0.0.0.0` |
-| `PORT` | Bind port (HTTP transports) | `8000` |
-| `AUTH_TYPE` | MCP transport auth mode (`none`, …) | `none` |
-| `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS` | Comma-separated tool allow/deny list | — |
-| `MCP_ENABLED_TAGS` / `MCP_DISABLED_TAGS` | Comma-separated tag allow/deny list | — |
-| `FASTMCP_LOG_LEVEL` | FastMCP log level (e.g. `INFO`, `DEBUG`) | `INFO` |
-| `DEBUG` | Verbose logging | `False` |
-| `PYTHONUNBUFFERED` | Unbuffered stdout (recommended in containers) | `1` |
-
-Every operation is its own tool. Use `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS` or the tag
-lists above to narrow the surface.
-
-### Telemetry & governance
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `ENABLE_OTEL` | Enable OpenTelemetry export | `True` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector endpoint | — |
-| `OTEL_EXPORTER_OTLP_PUBLIC_KEY` / `OTEL_EXPORTER_OTLP_SECRET_KEY` | OTLP auth keys | — |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | OTLP protocol (e.g. `http/protobuf`) | — |
-| `EUNOMIA_TYPE` | Authorization mode: `none`, `embedded`, `remote` | `none` |
-| `EUNOMIA_POLICY_FILE` | Embedded policy file | `mcp_policies.json` |
-| `EUNOMIA_REMOTE_URL` | Remote Eunomia server URL | — |
-
-### Agent CLI (full `[agent]` runtime only)
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `MCP_URL` | URL of the MCP server the agent connects to | `http://localhost:8000/mcp` |
-
----
-
-## Installation
-
-Pick the extra that matches what the operator want to run:
-
-| Extra | Installs | Use when |
-|-------|----------|----------|
-| `onetrust-api[mcp]` | Connector-focused MCP server (`scion-sdk[mcp]` — FastMCP/FastAPI + `medulla`) | The operator only run the **MCP server** (smallest install / image) |
-| `onetrust-api[agent]` | Agent runtime (`scion-sdk[agent-runtime,logfire]` — model orchestration + `medulla`) | The operator run the **integrated agent** |
-| `onetrust-api[all]` | Everything (`mcp` + `agent`) | Development / both surfaces |
-
-```bash
-# Connector-focused MCP server (includes the shared graph engine)
-uv pip install "onetrust-api[mcp]"
-
-# Agent runtime (adds model orchestration to the shared graph engine)
-uv pip install "onetrust-api[agent]"
-
-# Everything (development)
-uv pip install "onetrust-api[all]"      # or: python -m pip install "onetrust-api[all]"
-```
-
-### Container images (`:mcp` vs `:agent`)
-
-One multi-stage `docker/Dockerfile` builds two right-sized images, selected by `--target`:
-
-| Image tag | Build target | Contents | Entrypoint |
-|-----------|--------------|----------|------------|
-| `example/onetrust-api:mcp` | `--target mcp` | `onetrust-api[mcp]` — **connector-focused**, includes `medulla`; no model-orchestration stack | `onetrust-mcp` |
-| `example/onetrust-api@sha256:<digest>` | `--target agent` (default) | `onetrust-api[agent]` — **agent runtime**, model orchestration + `medulla` | `onetrust-agent` |
-
-```bash
-docker build --target mcp   -t example/onetrust-api:mcp    docker/   # connector-focused MCP server
-docker build --target agent -t example/onetrust-api:agent-local docker/   # agent runtime
-```
-
-`docker/mcp.compose.yml` runs the connector-focused `:mcp` server; `docker/agent.compose.yml` runs the
-agent (`immutable agent digest`) with a co-located `:mcp` sidecar.
-
-### Knowledge-graph database (`medulla`)
-
-Both `[mcp]` and `[agent]` carry the **medulla** engine through the required
-Meristem core dependency (`medulla`). The `[mcp]` extra keeps
-the server connector-focused; `[agent]` also enables model orchestration. Local
-deployments can use the bundled engine. For production or shared state, run
-**medulla as a dedicated database service** and configure the runtime to use it.
-Deployment recipes (single-node + Raft HA), connection configuration, and architecture
-diagrams are documented in the
-[medulla deployment guide](https://knuckles-team.github.io/medulla/deployment/).
-
----
-
-## Documentation
-
-The complete documentation is published as the
-[official documentation site](https://knuckles-team.github.io/onetrust-api/) and is
-the source of truth for installation, usage, and deployment.
-
-| Page | Covers |
-| --- | --- |
-| [Overview](https://knuckles-team.github.io/onetrust-api/overview/) | the action-routed tool surface and architecture |
-| [Installation](https://knuckles-team.github.io/onetrust-api/installation/) | pip, source, extras, prebuilt Docker image |
-| [Usage (API / CLI / MCP)](https://knuckles-team.github.io/onetrust-api/usage/) | the MCP tools, the `Api` client, the CLI |
-| [Deployment](https://knuckles-team.github.io/onetrust-api/deployment/) | run the MCP and agent servers, Compose, env config |
-
----
-
-## Repository Owners
-
-<img width="100%" height="180em" src="https://github-readme-stats.vercel.app/api?username=example&show_icons=true&hide_border=true&&count_private=true&include_all_commits=true" />
-
-![GitHub followers](https://img.shields.io/github/followers/example)
-![GitHub User's stars](https://img.shields.io/github/stars/example)
-
----
-
-## Contribute
-
-Contributions are welcome! Please ensure code quality by running local checks before submitting pull requests:
-- Format code using `ruff format .`
-- Lint code using `ruff check .`
-- Validate type-safety with `mypy .`
-- Run test suites using `pytest`
-
-<!-- BEGIN scion-sdk-deployment (generated; do not edit between markers) -->
-
-## Deploy with `scion-sdk-deployment`
-
-Provision this package with the consolidated **`scion-sdk-deployment`**
-workflow. It selects an installed-package, editable-source, or immutable-container
-path; records only runtime secret and TLS-profile references in `AgentConfig`; and
-runs doctor, registration, policy, observability, and rollback gates. Ask your agent
-to **"deploy `onetrust-api` with scion-sdk-deployment"**.
-
-| Install mode | Command |
-|------|---------|
-| Installed package | `uv tool install "onetrust-api[mcp]"`, then run `onetrust-mcp` |
-| Editable source | `uv pip install -e ".[agent]"`, then run `onetrust-mcp` |
-| Immutable container | deploy `registry.example.invalid/onetrust-api@sha256:<digest>` through the operator-selected orchestrator |
-
-The repository embeds no deployment profile, credential value, certificate path, or
-environment-specific endpoint. Supply those at runtime through `AgentConfig` and the
-configured secret provider.
-
-<!-- END scion-sdk-deployment -->
-
-<!-- GOVERNED-CAPABILITY:START -->
-## Governed capability contract
-
-This package ships a compact canonical skill surface with specialist procedures
-kept as referenced workflows. The current MCP tools, skill metadata,
-`connector_manifest.yml`, ontology, mappings, shapes, fixtures, migrations,
-tool-schema fingerprints, and certification metadata form one versioned
-capability contract. Validate them together; do not rely on stale tool names or
-historical per-task skill wrappers.
-
-Runtime endpoints, credentials, certificate trust, tenant identity, retention,
-and observability policy are deployment inputs and are never packaged values.
-See [Configuration, trust, and privacy](docs/configuration.md) before enabling a
-network transport, connector ingestion, Arbora delegation, or trace export.
-<!-- GOVERNED-CAPABILITY:END -->
+MIT. See [LICENSE](LICENSE).
