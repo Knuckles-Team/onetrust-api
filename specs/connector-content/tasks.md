@@ -9,3 +9,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T003 [US3] CONN-ONETRUST-API-CONNECTOR-CONTENT-R003 The pack extends only the core ontology.
 - [x] T004 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R004 Run on the scion-sdk the connector declares: bind the installed-version test.
 - [ ] T005 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R005 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T006 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R006 Consent Manager agent.
+- [ ] T007 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R007 OneTrust operator agent.
+- [ ] T008 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R008 Platform Administrator agent: keep tenant access least-privilege and exports controlled.
+- [ ] T009 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R009 Privacy Program Manager agent.
+- [ ] T010 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R010 Privacy Request Handler agent.
+- [ ] T011 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R011 Risk And Compliance Officer agent: track risks, vendor engagements, audits and issues to resolution.

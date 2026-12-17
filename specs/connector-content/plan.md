@@ -292,6 +292,12 @@ None. The constitution check passed.
 - `CONN-ONETRUST-API-CONNECTOR-CONTENT-R001`: `onetrust-mcp` in `pyproject.toml` runs `onetrust_api.mcp_server:mcp_server`, which builds the server from the `scion_sdk.connector` entry point `onetrust_api:connector` (`onetrust_api/__init__.py:75`); the SDK `Connector` then lists the packaged skills, ontology and prompts.
 - `CONN-ONETRUST-API-CONNECTOR-CONTENT-R002`: arbora `fleet.call` reaches the existing read tool of `onetrust_api/mcp_server.py`, whose result is validated against the `ac:AccessContract` rows declared in `onetrust_api/ontology/access_contracts.ttl`.
 - `CONN-ONETRUST-API-CONNECTOR-CONTENT-R003`: the ontology loader reads `onetrust_api/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
+- `CONN-ONETRUST-API-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `onetrust_api/prompts/onetrust-api-consent-manager.json` served by the SDK from the package.
+- `CONN-ONETRUST-API-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `onetrust_api/prompts/onetrust-api-operator.json` served by the SDK from the package.
+- `CONN-ONETRUST-API-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `onetrust_api/prompts/onetrust-api-platform-administrator.json` served by the SDK from the package.
+- `CONN-ONETRUST-API-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `onetrust_api/prompts/onetrust-api-privacy-program-manager.json` served by the SDK from the package.
+- `CONN-ONETRUST-API-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `onetrust_api/prompts/onetrust-api-privacy-request-handler.json` served by the SDK from the package.
+- `CONN-ONETRUST-API-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `onetrust_api/prompts/onetrust-api-risk-compliance-officer.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
