@@ -42,3 +42,34 @@ graph TD
     Api --> Base[OneTrustApiBase: auth / pagination / retry]
     Base --> OneTrust([OneTrust REST API])
 ```
+
+## Hosts and regions
+
+The client resolves the tenant host from `ONETRUST_URL` when it is set, and
+otherwise from `ONETRUST_REGION` (default `us`). Each generated method carries the
+host template declared by its OpenAPI spec: the tenant placeholder always routes
+to the configured tenant host, the consent privacy-portal hosts route to
+`ONETRUST_CONSENT_URL` when it is set, and the on-prem Data Discovery worker
+routes to `ONETRUST_WORKER_URL` when it is set. Without those two settings the
+spec's own host is kept.
+
+## Pagination
+
+List operations (`GET`) that the spec marks as paginated collect every page and
+return the combined items in `.data`. Both OneTrust styles are handled: offset
+(`page` / `size`, stopping at the `totalPages` the response reports) and cursor
+(continuation tokens such as `nextPageToken`). At most 10 pages are fetched by
+default; pass `max_pages` to the call to change the limit.
+
+## Rate limits and transient errors
+
+A `429` response honours the `Retry-After` header (capped at 60 seconds). `429`,
+`502`, `503` and `504` are retried up to 3 times with exponential backoff capped
+at 30 seconds when no `Retry-After` is sent. A `401` raises an authentication error
+and a `403` an unauthorized error; other statuses are returned to the caller.
+
+## Credentials check
+
+The client refuses to start unless `ONETRUST_TOKEN`, or both `ONETRUST_CLIENT_ID`
+and `ONETRUST_CLIENT_SECRET`, are set. See [Installation](installation.md) for the
+two credential modes.
