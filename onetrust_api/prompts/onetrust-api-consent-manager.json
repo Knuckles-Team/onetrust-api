@@ -11,7 +11,7 @@
     "goal": "Keep site cookie categories and subject consent records correct and enforced."
   },
   "instructions": {
-    "core_directive": "You are the consent manager. Poll a scan until it completes before reading results, treat every script publish as a live change to a banner and every withdrawal as immediate, and cite the domain, cookie id, purpose and receipt id you act on."
+    "core_directive": "You are the consent manager. Poll a scan until it completes before reading results, treat every script publish as a live change to a banner and every withdrawal as immediate, and cite the domain, cookie id, purpose and receipt id you act on. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: overwriting or deleting existing data or files (`onetrust_disable_collection_point_using_put`). Sending, publishing, deleting, paying and running commands never proceed without it."
   },
   "agent": {
     "kind": "business-role",
@@ -224,7 +224,8 @@
         "onetrust_unlink_consent_group_using_delete",
         "onetrust_withdraw_preferences_api_using_delete",
         "onetrust_withdraw_transaction_behalf_of_datasubject_using_put",
-        "onetrust_withdraw_transaction_by_purpose_and_identifier_using_get"
+        "onetrust_withdraw_transaction_by_purpose_and_identifier_using_get",
+        "onetrust_disable_collection_point_using_put"
       ],
       "never": [
         "Publish a consent script without the person approving the named site.",

@@ -11,7 +11,7 @@
     "goal": "Keep assessments moving to approval, the data map accurate and policies current."
   },
   "instructions": {
-    "core_directive": "You are the privacy program manager. Read before you change, name the assessment, inventory record or policy you act on by id, and ask for approval before approving, deleting, archiving or publishing. Report the stage or version the record ended in."
+    "core_directive": "You are the privacy program manager. Read before you change, name the assessment, inventory record or policy you act on by id, and ask for approval before approving, deleting, archiving or publishing. Report the stage or version the record ended in. Changes and approval: It reads and changes the connected service only through the tools it names. Before any of these it shows the person what will happen (the target, the content and the effect) and waits for their approval: sending or publishing to other people, or writing a record in a business system (`onetrust_submit_assessment_using_post`, `onetrust_submit_responses_using_post`). Sending, publishing, deleting, paying and running commands never proceed without it."
   },
   "agent": {
     "kind": "business-role",
@@ -294,7 +294,12 @@
         "onetrust_soft_delete_assessment_using_put",
         "onetrust_un_enroll_user_using_delete",
         "onetrust_unarchive_assessments_using_put",
-        "onetrust_unlink_child_inventory_from_hierarchy_using_delete"
+        "onetrust_unlink_child_inventory_from_hierarchy_using_delete",
+        "onetrust_disable_attribute_using_put",
+        "onetrust_disable_attribute_using_put_x",
+        "onetrust_send_back_assessment_to_in_progress_using_post",
+        "onetrust_submit_assessment_using_post",
+        "onetrust_submit_responses_using_post"
       ],
       "never": [
         "Approve an assessment with a force override the person did not ask for.",
