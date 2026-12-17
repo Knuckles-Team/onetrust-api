@@ -244,7 +244,7 @@ onetrust-mcp --transport "streamable-http" --host "0.0.0.0" --port "8000"
 | `onetrust_universal_consent` | intent | Manage OneTrust universal consent operations. |
 | `onetrust_user_provisioning` | intent | Manage OneTrust user provisioning operations. |
 
-_39 intent tool(s) · 0 operation(s). Call an operation as `act(action='<operation>', params={...})` (`ask` for reads); `find(action='describe', params={'action': '<operation>'})` returns its arguments. An operation is enabled unless its `<DOMAIN>TOOL` toggle is set false. Auto-generated — do not edit._
+_39 intent tool(s) · 0 operation(s). Call an operation as `act(op='<operation>', params={...})` (`ask` for reads); `find(op='<operation>')` returns its arguments. An operation is enabled unless its `<DOMAIN>TOOL` toggle is set false. Auto-generated — do not edit._
 <!-- MCP-TOOLS-TABLE:END -->
 
 ### MCP Configuration Examples
