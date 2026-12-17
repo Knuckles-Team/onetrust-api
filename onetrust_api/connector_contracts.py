@@ -13361,3 +13361,15 @@ ROLES = (
         description="Keep tenant access least-privilege and exports controlled.",
     ),
 )
+
+#: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
+#: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
+EFFECTS = {
+    "onetrust_submit_risk_using_put": "destructive",
+    "onetrust_submit_responses_using_post": "destructive",
+    "onetrust_submit_assessment_using_post": "destructive",
+    "onetrust_api_request": "destructive",
+    "onetrust_ingest_assessments": "write",
+    "onetrust_ingest_cookies": "write",
+    "onetrust_ingest_inventories": "write",
+}

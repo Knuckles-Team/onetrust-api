@@ -16,3 +16,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T010 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R010 Privacy Request Handler agent.
 - [ ] T011 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R011 Risk And Compliance Officer agent: track risks, vendor engagements, audits and issues to resolution.
 - [ ] T012 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R012 The connector declares what it provides to the core.
+- [ ] T013 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R014 Every hand-written tool states its effect: read, write or destructive.
