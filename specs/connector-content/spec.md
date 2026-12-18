@@ -58,7 +58,6 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 - **FR-006**: Platform Administrator agent: keep tenant access least-privilege and exports controlled. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R008`.
 - **FR-007**: Privacy Program Manager agent. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R009`.
 - **FR-008**: Privacy Request Handler agent. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R010`.
-- **FR-009**: Risk And Compliance Officer agent: track risks, vendor engagements, audits and issues to resolution. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R011`.
 
 ## Success Criteria
 
@@ -70,7 +69,6 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 - **SC-006**: The prompt `onetrust-api-platform-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R008`.
 - **SC-007**: The prompt `onetrust-api-privacy-program-manager` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R009`.
 - **SC-008**: The prompt `onetrust-api-privacy-request-handler` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R010`.
-- **SC-009**: The prompt `onetrust-api-risk-compliance-officer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R011`.
 
 ## Assumptions
 
@@ -89,4 +87,3 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 | FR-006 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
 | FR-007 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R009` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
 | FR-008 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R010` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
-| FR-009 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R011` | [plan.md](plan.md) | T-009 | [test-spec.md](test-spec.md) |

@@ -12,7 +12,6 @@ Governing spec: [spec.md](spec.md).
 | T-006 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `onetrust-api-platform-administrator` has exactly one row and the row names only tools the prompt holds. |
 | T-007 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `onetrust-api-privacy-program-manager` has exactly one row and the row names only tools the prompt holds. |
 | T-008 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `onetrust-api-privacy-request-handler` has exactly one row and the row names only tools the prompt holds. |
-| T-009 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `onetrust-api-risk-compliance-officer` has exactly one row and the row names only tools the prompt holds. |
 | T-010 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R012` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
 
 ## Negative and boundary cases
