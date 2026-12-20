@@ -138,6 +138,7 @@ def get_mcp_instance(*, command_args=None) -> tuple[Any, Any, Any, Any]:
 
 def register_server_surface(mcp: FastMCP) -> list[str]:
     """Register one typed tool per API operation, the request tool and ingest tools."""
+    from onetrust_api import tool_effects
     from onetrust_api.mcp import register_custom_api_tools
 
     registered_tags = register_tool_surface(
@@ -150,6 +151,12 @@ def register_server_surface(mcp: FastMCP) -> list[str]:
     )
 
     register_ingest_tools(mcp)
+
+    # The served-effect alignment pass (CONN-ONETRUST-API-CONNECTOR-CONTENT-R006):
+    # this is the single choke point of both serve paths, so every served tool
+    # leaves registration with the annotation and output schema its
+    # declaration names — or the build fails closed.
+    tool_effects.align_served_effects(mcp)
 
     return registered_tags
 
