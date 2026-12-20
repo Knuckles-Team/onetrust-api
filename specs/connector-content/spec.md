@@ -17,6 +17,35 @@ Code: ../../onetrust_api/__init__.py
 
 Searched `specs/` of `onetrust-api` with `git grep` for the terms of this spec. No other spec of this repository owns the capability, so this spec owns it.
 
+## Cross-connector use cases
+
+### CQ-1 — Which OneTrust risks does a ServiceNow incident remediate?
+
+Classes: `Risk` here, `Incident` from `servicenow-api`.
+
+- Join keys: the risk register's key field `id` of the `risk` access contract and the risk's `serviceRef` field, which names the service the incident works on.
+- OWL: `Risk` is declared a subclass of the core `Assessment` class, and the access contract binds `name` and `serviceRef` as datatype properties over it.
+- SHACL: a risk node carries one contract key field, and each bound field holds a single datatype value.
+- UQL: match risk records whose `serviceRef` names a service with an open incident and return the risks with their incident records.
+
+### CQ-2 — Which privacy incidents are discussed in which channels?
+
+Classes: `PrivacyIncident` here, `Channel` from `mattermost-mcp`.
+
+- Join keys: the incident's human-facing `number` and the channel's incident reference under the fleet's `incident:<number>` timeline key.
+- OWL: `PrivacyIncident` is declared a subclass of the core `Incident` class; the channel's timeline reference points at the same key node the incident anchors.
+- SHACL: a privacy incident with a usable number has one key node, and a channel names each incident at most once.
+- UQL: match incident key nodes that carry a channel reference and return the incidents with the channels discussing them.
+
+### CQ-3 — Which inventory records back the applications of the ServiceNow CMDB?
+
+Classes: `Inventory` here, `CmdbApplication` from `servicenow-api`.
+
+- Join keys: the inventory's `externalId` (its native OneTrust identifier) and the CMDB item's service reference.
+- OWL: `Inventory` is declared a subclass of the core `DataAsset` class; the CMDB side keys applications by their service reference.
+- SHACL: an inventory node carries one native identifier, and a CMDB item names each inventory at most once.
+- UQL: match inventory records whose native identifier names a CMDB application and return the inventories with their configuration items.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Default content (Priority: P1)
