@@ -9,3 +9,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T003 [US3] CONN-ONETRUST-API-CONNECTOR-CONTENT-R003 The pack extends only the core ontology.
 - [x] T004 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R004 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
 - [ ] T005 [US1] CONN-ONETRUST-API-CONNECTOR-CONTENT-R005 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T006 [US4] CONN-ONETRUST-API-CONNECTOR-CONTENT-R006 Every served tool declares its effect; config and credential reads are closed.

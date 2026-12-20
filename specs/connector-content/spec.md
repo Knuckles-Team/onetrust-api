@@ -43,6 +43,16 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 
 1. **Given** the `` connector built from the default branch, **When** `tests/test_ontology_extends_core.py::test_pack_declares_no_core_term` runs, **Then** the served Turtle declares none of the listed core terms.
 
+### User Story 4 - Declared effects and closed config reads (Priority: P1)
+
+The fleet operator and the gateway rely on this behaviour of `onetrust-api`: every tool the server serves declares its effect explicitly, so a gateway can gate writes and a scanner can prove no config read leaks a secret-capable field. It is proven independently of the other stories.
+
+**Acceptance Scenarios**:
+
+1. **Given** the `onetrust-api` connector built from the default branch, **When** `tests/test_served_effects.py::test_every_served_tool_is_named_in_the_explicit_effect_table` runs, **Then** every served tool is named in the explicit effect table and an undeclared tool fails the test.
+2. **Given** the served surface, **When** `tests/test_served_effects.py::test_the_served_annotations_match_the_explicit_effect_table` runs, **Then** every tool carries the annotation its table entry declares (destructive tools serve `destructive_hint` true; read tools serve `read_only_hint` true).
+3. **Given** a config read tool, **When** `tests/test_closed_output_models.py::test_a_runtime_minted_secret_field_in_an_upstream_payload_is_dropped` runs, **Then** a secret-like field minted at run time in the upstream payload never reaches the caller: the served model keeps only its fixed allowlist fields.
+
 ### Edge Cases
 
 - The vendor service is unreachable or rejects the credential: the connector returns the SDK typed error and never a partial result.
@@ -53,12 +63,14 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 - **FR-001**: Default content. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R001`.
 - **FR-002**: Declare access contracts for the competency reads of onetrust-api. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R002`.
 - **FR-003**: The pack extends only the core ontology. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R003`.
+- **FR-004**: Every served tool declares its effect: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive (`CONN-ONETRUST-API-CONNECTOR-CONTENT-R006`).
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R001`.
 - **SC-002**: Test: `tests/test_access_contracts.py::test_competency_contracts_certified` (L2) runs the connector ontology certification and validates each recording against its contract. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R002`.
 - **SC-003**: The served Turtle declares none of the listed core terms. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R003`.
+- **SC-004**: The whole-repo effect check prints `0 violation(s)` for every served tool, and the enumeration test over the explicit tool-to-effect table passes with no undeclared tool. Rows: `CONN-ONETRUST-API-CONNECTOR-CONTENT-R006`.
 
 ## Assumptions
 
@@ -72,3 +84,4 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 | FR-001 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R002` | plan.md Production caller chain | T-002 | tests/test_access_contracts.py::test_competency_contracts_certified |
 | FR-003 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R003` | plan.md Production caller chain | T-003 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
+| FR-004 | `CONN-ONETRUST-API-CONNECTOR-CONTENT-R006` | plan.md Production caller chain | T-004 | tests/test_served_effects.py::test_every_served_tool_is_named_in_the_explicit_effect_table and tests/test_closed_output_models.py::test_a_runtime_minted_secret_field_in_an_upstream_payload_is_dropped |
