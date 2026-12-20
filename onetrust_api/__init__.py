@@ -76,3 +76,9 @@ connector = Connector(
     instructions="OneTrust Api MCP Server",
     extra_registrations=(_register_legacy_surface,),
 )
+
+# The served-effect mechanism (CONN-ONETRUST-API-CONNECTOR-CONTENT-R006)
+# is part of the package's import surface: importing this package declares
+# every tool effect and wires the closed output models before any scanner,
+# registration or test can observe the generated client classes.
+from onetrust_api import tool_effects as tool_effects
