@@ -29,7 +29,16 @@ def _serve(monkeypatch, mock_session, contract, recording):
 
     async def call():
         async with Client(mcp) as client:
-            return await client.call_tool(contract.operation, {})
+            # The contract operation is a POST: under R006 every POST stays
+            # destructive on this pin, so the call carries the standard
+            # per-call confirmation the SDK's inline gate consumes (never
+            # forwarded to the wire) and the approval receipt the caller-
+            # context middleware admits destructive calls with.
+            return await client.call_tool(
+                contract.operation,
+                {"confirm": True},
+                meta={"arbora/approval_ref": "test-receipt-1"},
+            )
 
     result = asyncio.run(call())
     return result.data if result.data is not None else result.structured_content
