@@ -62,6 +62,7 @@ ignore = [ "E402", "E501", "B008",]
 
 [tool.setuptools.packages.find]
 where = [ ".",]
+include = [ "onetrust_api", "onetrust_api.*",]
 
 [tool.vulture]
 ignore_names = ["request", "config"]
