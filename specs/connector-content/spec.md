@@ -17,6 +17,10 @@ Code: ../../onetrust_api/__init__.py
 
 Searched `specs/` of `onetrust-api` with `git grep` for the terms of this spec. No other spec of this repository owns the capability, so this spec owns it.
 
+## Overlap check
+
+Considered: the other connectors that hold consent, risk, vendor or policy records of their own system. None of them serves OneTrust, whose API, credentials and identifiers are its own, so this connector does.
+
 ## Cross-connector use cases
 
 ### CQ-1 — Which OneTrust risks does a ServiceNow incident remediate?
