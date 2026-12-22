@@ -466,6 +466,10 @@ _EXPLICIT_GET_DESTRUCTIVE: dict[str, str] = {
     # Row: CONN-ONETRUST-API-CONNECTOR-CONTENT-R006
     "get_token_using_get": "value-bearing (token): the collection-point token",
     # Row: CONN-ONETRUST-API-CONNECTOR-CONTENT-R006
+    "withdraw_transaction_by_purpose_and_identifier_using_get": "withdraws a data subject's consent although it is sent as GET",
+    # Row: CONN-ONETRUST-API-CONNECTOR-CONTENT-R006
+    "get_email_link_tokens_list_v4": "returns the link tokens of data subjects",
+    # Row: CONN-ONETRUST-API-CONNECTOR-CONTENT-R006
     "get_email_link_token_by_data_subject_v4": "value-bearing (token) and write-class name (link token)",
 }
 

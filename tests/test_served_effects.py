@@ -25,6 +25,8 @@ import functools
 from typing import Any
 
 import pytest
+from fastmcp import Client
+from mcp.shared.exceptions import MCPError
 from scion_sdk.connector import build_server
 from scion_sdk.mcp.destructive import is_declared_destructive
 
@@ -36,7 +38,7 @@ WRITE_VERBS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 #: Every served tool and the effect the mechanism declares for it.
 EFFECT_TABLE: dict[str, str] = {
-    # ---- write (393): declared destructive, served destructive ----
+    # ---- write (395): declared destructive, served destructive ----
     "onetrust_add_access_levels_for_user_group_by_id_v2": "write",
     "onetrust_add_amember_for_user_group_by_id_v2": "write",
     "onetrust_add_attachments_to_implementation_using_post": "write",
@@ -262,6 +264,7 @@ EFFECT_TABLE: dict[str, str] = {
     "onetrust_get_cookies_by_filter": "write",
     "onetrust_get_credential_by_id": "write",
     "onetrust_get_email_link_token_by_data_subject_v4": "write",
+    "onetrust_get_email_link_tokens_list_v4": "write",
     "onetrust_get_enrollment_details_using_post": "write",
     "onetrust_get_export_run_details_get": "write",
     "onetrust_get_link_record_information_using_link_type_id_using_get": "write",
@@ -430,7 +433,8 @@ EFFECT_TABLE: dict[str, str] = {
     "onetrust_validate_and_update_audit_using_put": "write",
     "onetrust_withdraw_preferences_api_using_delete": "write",
     "onetrust_withdraw_transaction_behalf_of_datasubject_using_put": "write",
-    # ---- read (207): provably clean reads, served read-only ----
+    "onetrust_withdraw_transaction_by_purpose_and_identifier_using_get": "write",
+    # ---- read (205): provably clean reads, served read-only ----
     "onetrust_applicationdata": "read",
     "onetrust_domaindata": "read",
     "onetrust_download_consent_attachments": "read",
@@ -521,7 +525,6 @@ EFFECT_TABLE: dict[str, str] = {
     "onetrust_get_domains_scanned_by_sort": "read",
     "onetrust_get_domains_scanned_by_sort_using_get": "read",
     "onetrust_get_eligible_jobs_using_get": "read",
-    "onetrust_get_email_link_tokens_list_v4": "read",
     "onetrust_get_engagement_schema_using_get": "read",
     "onetrust_get_entity_information_using_entity_type_id_or_entity_type_name_using_get": "read",
     "onetrust_get_entity_information_using_entity_type_id_or_entity_type_name_using_get_x": "read",
@@ -637,7 +640,6 @@ EFFECT_TABLE: dict[str, str] = {
     "onetrust_retrieve_user_groups_using_get": "read",
     "onetrust_subtasks_using_get": "read",
     "onetrust_user_activity": "read",
-    "onetrust_withdraw_transaction_by_purpose_and_identifier_using_get": "read",
 }
 
 
@@ -729,3 +731,21 @@ def test_every_explicit_get_declaration_is_declared_destructive() -> None:
         if not is_declared_destructive(getattr(Api, method))
     ]
     assert not undeclared, f"explicit GET declarations not applied: {undeclared}"
+
+
+# spec: CONN-ONETRUST-API-CONNECTOR-CONTENT-R006
+@pytest.mark.spec("CONN-ONETRUST-API-CONNECTOR-CONTENT-R006")
+def test_a_withdrawal_sent_as_get_needs_the_approval(monkeypatch) -> None:
+    sent: list[str] = []
+    monkeypatch.setattr(Api, "_call", lambda self, **call: sent.append(call["http"]))
+
+    async def call() -> None:
+        async with Client(build_server("onetrust_api", command_args=[])[1]) as client:
+            await client.call_tool(
+                "onetrust_withdraw_transaction_by_purpose_and_identifier_using_get",
+                {"purposeId": "purpose-1", "identifier": "subject-1"},
+            )
+
+    with pytest.raises(MCPError, match="approval_required"):
+        asyncio.run(call())
+    assert sent == []
