@@ -5,14 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.4.1] - 2026-12-22
+
+The package index also has a 1.4.0. It was published on 2026-11-12 from older code under a wrong number. Use 1.4.1.
+
+### Breaking
+- Every tool declares its effect. A tool that changes something in OneTrust, and a read that returns a value such as a credential, asks for a confirmation and for the approval of the host. Many searches that OneTrust serves as POST ask too.
+- `onetrust_withdraw_transaction_by_purpose_and_identifier_using_get` withdraws a consent, so it needs an approval although OneTrust takes it as a GET request. The lists of link tokens need one too.
+- Three configuration reads return a fixed set of fields.
+
+### Changed
+- An error of the token endpoint names the status, not the reply.
+- The wheel installs only the package `onetrust_api`.
+- Require scion-sdk 0.16.
+
 ## [1.3.8] - 2026-12-03
 
 ### Changed
 - Require scion-sdk 0.14.1. The server starts under the SDK's served-security profile and its owner-approval check.
 
-## [Unreleased]
-
 ## [1.3.7] - 2026-11-12
+
+
 
 ### Changed
 - Every API operation is served as its own typed tool; the per-domain action-routed
